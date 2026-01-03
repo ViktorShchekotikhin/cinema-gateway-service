@@ -1,10 +1,12 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common'
-
-import { SendOtpRequest } from './dto'
 import { ApiOperation } from '@nestjs/swagger'
+
+import { AuthClientGrpc } from './auth.grpc'
+import { SendOtpRequest } from './dto'
 
 @Controller('auth')
 export class AuthController {
+	constructor(private readonly client: AuthClientGrpc) {}
 	@ApiOperation({
 		summary: 'Send OTP to user via email or phone',
 		description: 'Send OTP to user via email or phone'
@@ -12,6 +14,6 @@ export class AuthController {
 	@Post('otp/send')
 	@HttpCode(HttpStatus.OK)
 	public async sendOtp(@Body() dto: SendOtpRequest) {
-		return { message: `OTP sent to ${dto.identifier} via ${dto.type}` }
+		return this.client.sendOtp(dto)
 	}
 }
